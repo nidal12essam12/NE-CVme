@@ -1,0 +1,20 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Test output (the test scripts write here, never into the repo)
+/tmp/
+/cv-shots/
+/cv-pdf-tests/
+*.log
+
+# Node (the app itself needs no build and no packages)
+node_modules/
+npm-debug.log*
+
+# Local backups of CV data exported from the app
+*.backup.json

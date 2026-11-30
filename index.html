@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيرتي | CVMe</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">CV</span><b id="appTitle"></b></div>
+  <div class="spacer"></div>
+  <span id="saveState" class="savestate"></span>
+  <button id="btnUiLang" class="btn ghost" title="Language"></button>
+  <button id="btnPdf" class="btn primary"></button>
+</header>
+<div id="banner" class="banner" role="alert" hidden></div>
+<nav class="mobtabs" id="mobTabs">
+  <button data-m="edit" class="on" id="mtEdit"></button><button data-m="view" id="mtView"></button>
+</nav>
+<div class="main" data-mob="edit">
+  <aside class="panel">
+    <div class="tabs" id="tabs" role="tablist">
+      <button data-t="content" class="on"></button><button data-t="design"></button><button data-t="ats"></button><button data-t="match"></button><button data-t="linkedin"></button><button data-t="files"></button>
+    </div>
+    <div class="tabbody" id="tabbody"></div>
+    <div class="credit" id="credit"></div>
+  </aside>
+  <section class="previewWrap" id="previewWrap">
+    <div class="pvtools"><span id="pageInfo"></span><span class="hint" id="pdfHint"></span></div>
+    <div id="scaler"><div id="paper"></div></div>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+<input type="file" id="liInput" accept=".zip,.csv,application/zip,text/csv" multiple hidden>
+<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+<script src="analyzer.js"></script>
+<script src="zip.js"></script>
+<script src="linkedin.js"></script>
+<script src="kit.js"></script>
+<script src="card.js"></script>
+<script src="pdfvendor.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

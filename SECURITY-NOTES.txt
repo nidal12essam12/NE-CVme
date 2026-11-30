@@ -1,0 +1,38 @@
+SECURITY NOTES / ملاحظات الأمان
+=================================
+
+ARABIC (عربي)
+- كل حاجة بتشتغل على جهازك. مفيش أي طلب شبكة: الـ CSP فيها connect-src 'none' و default-src 'none'، ومفيش سكربت inline ولا eval.
+- الـ CSP متغيرتش وماتفتحتش: الخطوط والـ PDF بيتحملوا كملفات .js من نفس المجلد (fonts-pdf/) لأن fetch ممنوع.
+- innerHTML بيتستخدم بس مع نصوص عدّت على دالة esc() أو قوالب ثابتة. بيانات اليوزر (من الحقول أو JSON أو لينكدإن) ما بتتحطش في innerHTML من غير escape. العدادات بتستخدم textContent.
+- استيراد لينكدإن: ZIP لحد 40MB، 1000 ملف، 8MB للملف، 30MB إجمالي، والفك محدود فعلا (مش بنثق في حجم الهيدر)، فبيتوقف قنبلة الـ ZIP. الملفات المشفرة والتالفة بتتقفل برسالة. بنقرا بس ملفات CSV المعروفة، وأي أسماء مسارات تانية بتتجاهل.
+- أي نص مستورد بيتنضف من الأكواد التحكمية والـ zero-width وحروف تغيير الاتجاه (bidi) وعلامات HTML. الروابط https بس. مفاتيح زي __proto__ و constructor ما بتأثرش (كائنات من غير prototype).
+- صيغ الإكسل (=cmd): التطبيق ما بيصدّرش CSV خالص، فالنص بيفضل نص عادي.
+- التخزين: localStorage بيتقرا مع try/catch، والبيانات التالفة بتتنضف أو بترجع لسيرة افتراضية. لو تبويبين مفتوحين بيظهر تنبيه بدل ما واحد يمسح التاني.
+- روابط target=_blank كلها rel="noopener noreferrer". javascript: و data: بيترفضوا.
+- PDF وPNG بيتعملوا محليا. اسم الملف بيتنضف من / \ : * ? " < > | وحروف الاتجاه والنقط في الأول. سطر "من تطوير..." ما بيظهرش في PDF ولا PNG.
+
+الحدود الحقيقية
+- أي سكربت بيشتغل على نفس الـ origin يقدر يقرا localStorage (ده طبيعي في المتصفح). لو فتحت الملف من file:// خد بالك إن المتصفحات بتتعامل مع file:// بشكل مختلف.
+- رابط الموقع في السيرة بيحطه اليوزر بنفسه (https بس)، ومش بنتأكد إنه موقع آمن.
+- محرك الـ PDF مكتوب مخصوص للمشروع (مش مكتبة معروفة)، وتم اختباره على 42 قالب بس. الاختبارات الأمنية دي مش بديل لمراجعة أمنية خارجية.
+- مكتبتي fontkit و bidi-js متضمنة جاهزة في pdfvendor.js، ومتراجعتش بعد التجميع.
+
+ENGLISH
+- Everything runs on your device. No network requests: the CSP has default-src 'none' and connect-src 'none'; no inline scripts, no eval.
+- The CSP was not loosened. PDF fonts and the PDF engine load as local .js files (fonts-pdf/) because fetch is blocked.
+- innerHTML is only used with escaped text (esc()) or fixed templates. User data (fields, JSON, LinkedIn) never goes into innerHTML unescaped. Counters use textContent.
+- LinkedIn import limits: ZIP up to 40MB, 1000 entries, 8MB per entry, 30MB total. Inflate is capped while reading (declared sizes are not trusted), so zip bombs stop. Encrypted and corrupt ZIPs show an error. Only known CSV names are read; other names and path tricks are ignored.
+- Imported text is stripped of control, zero-width and bidi characters and HTML markup. Links must be https. Keys like __proto__ and constructor have no effect (prototype-less objects).
+- CSV formula injection (=cmd): the app never exports CSV, so such text stays plain text.
+- Storage: localStorage reads are wrapped in try/catch; corrupt data is sanitized or replaced. With two tabs open you get a warning instead of one silently overwriting the other.
+- All target=_blank links carry rel="noopener noreferrer". javascript: and data: URLs are rejected.
+- PDF and PNG are made locally. File names are cleaned of / \ : * ? " < > |, bidi characters and leading dots. The credit line never appears in the PDF or PNG.
+
+Remaining limits (honest)
+- Any script on the same origin can read localStorage (normal browser behavior).
+- The website link in the CV is typed by the user (https only); we do not check that the site is safe.
+- The PDF engine is custom code, tested on 42 templates only. These tests are not a replacement for an outside security review.
+- fontkit and bidi-js are bundled in pdfvendor.js and were not re-audited after bundling.
+
+Tests: node tests/security.mjs and node tests/unit.mjs (see tests/README.md).
