@@ -1,0 +1,46 @@
+# Mohamed Ali
+**Full Stack Developer**
+
+📧 mohamed.ali@gmail.com | 📞 +20 122 555 1234 | 📍 Alexandria, Egypt
+🔗 linkedin.com/in/mohamedali | github.com/mohamedali
+
+## Professional Summary
+Results-driven full stack developer with 5+ years of experience building scalable web applications.
+Passionate about clean code and mentoring.
+
+## Work Experience
+
+### Senior Software Engineer — Vodafone Egypt
+*March 2021 – Present | Cairo, Egypt*
+- Designed REST APIs serving 2M requests/day
+- Reduced deployment time by 60% using Docker and GitHub Actions
+
+### Software Engineer, Orange Labs
+*2018 – 2021*
+- Built internal tools with Node.js and React
+- Wrote unit tests (Jest) achieving 90% coverage
+
+## Education
+**Bachelor of Engineering in Computer Engineering**
+Alexandria University, 2013 – 2018
+GPA: 3.5/4.0
+
+## Skills
+**Languages:** JavaScript, TypeScript, Python
+**Frameworks:** React, Node.js, Express, Django
+**Tools:** Docker, Git, AWS
+
+## Projects
+**ShopEasy** – E-commerce platform with payments (https://github.com/mohamedali/shopeasy)
+**TaskFlow** – Kanban app built with React and Firebase
+
+## Certifications
+- AWS Certified Developer – Associate (Amazon, 2022)
+- Scrum Master Certification, Scrum.org, 2020
+
+## Languages
+- Arabic: Native
+- English: Fluent (C1)
+
+## Interests
+Chess, running

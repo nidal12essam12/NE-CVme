@@ -1,0 +1,18 @@
+John Smith
+Marketing Manager
+john.smith@mail.com   555-123-4567   New York, NY
+
+EXPERIENCE
+Marketing Manager, Acme Corp                    2019 - Present
+Led a team of 6; grew leads by 120%.
+Managed a $2M annual budget.
+
+Marketing Specialist, Beta LLC                    2016 - 2019
+Ran email and social campaigns.
+
+EDUCATION
+MBA, Columbia Business School, 2016
+BA Communications, NYU, 2012
+
+SKILLS
+SEO, Google Analytics, HubSpot, Copywriting

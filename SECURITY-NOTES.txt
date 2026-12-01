@@ -22,6 +22,7 @@ ENGLISH
 - Everything runs on your device. No network requests: the CSP has default-src 'none' and connect-src 'none'; no inline scripts, no eval.
 - The CSP was not loosened. PDF fonts and the PDF engine load as local .js files (fonts-pdf/) because fetch is blocked.
 - innerHTML is only used with escaped text (esc()) or fixed templates. User data (fields, JSON, LinkedIn) never goes into innerHTML unescaped. Counters use textContent.
+- CV file import (cvtext.js, cvparse.js) runs fully in the browser, no network, no eval, CSP unchanged. Limits: file 25MB, ZIP up to 1000 entries, nested ZIPs refused, inflate is capped while reading (decompression bombs stop), encrypted PDFs refused. PDF and DOCX parsing is custom code, not a reviewed library, and was tested only on a small set of files. Imported text is only shown through esc() or textContent and goes through a preview before it is applied.
 - LinkedIn import limits: ZIP up to 40MB, 1000 entries, 8MB per entry, 30MB total. Inflate is capped while reading (declared sizes are not trusted), so zip bombs stop. Encrypted and corrupt ZIPs show an error. Only known CSV names are read; other names and path tricks are ignored.
 - Imported text is stripped of control, zero-width and bidi characters and HTML markup. Links must be https. Keys like __proto__ and constructor have no effect (prototype-less objects).
 - CSV formula injection (=cmd): the app never exports CSV, so such text stays plain text.

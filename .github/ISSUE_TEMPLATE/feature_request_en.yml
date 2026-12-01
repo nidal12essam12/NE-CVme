@@ -1,0 +1,52 @@
+name: Feature request (English)
+description: Suggest an idea for CVMe
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CVMe stays offline, static and account-free: no backend, no network requests, no build step. Ideas that need those are unlikely to fit, so please say how yours can work without them.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should the app do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you thought about
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Templates and design
+        - PDF export
+        - ATS analysis
+        - Job match
+        - LinkedIn
+        - Languages and right-to-left support
+        - Saving and backup
+        - Documentation
+        - Other
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: This idea works without a server, an account or network requests.
+          required: true
+        - label: I would like to help build it.
+          required: false

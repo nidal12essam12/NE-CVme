@@ -1,0 +1,89 @@
+name: Bug report (English)
+description: Something in CVMe does not work as expected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Do not paste real personal data** (your CV, phone, email). Use fake data or blur screenshots.
+        For security problems, do not give exploit details here. See CONTRIBUTING.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the problem in a few sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app
+        2. Choose template ...
+        3. Click "Download PDF"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Editing or live preview
+        - PDF download
+        - ATS analysis
+        - Job match
+        - LinkedIn import or tools
+        - Score card image
+        - Saving, backup or import
+        - Mobile layout
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Interface and CV language
+      options:
+        - Arabic interface, Arabic CV
+        - Arabic interface, English CV
+        - English interface, Arabic CV
+        - English interface, English CV
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131, Edge 131, Firefox 133 ...
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and device
+      placeholder: Windows 11, macOS 14, Android 14, iPhone ...
+  - type: input
+    id: how
+    attributes:
+      label: How are you running it?
+      placeholder: Live demo, local index.html file, own hosting
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots, console errors or a sample PDF
+      description: Drag files here. Remove personal details first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: I removed personal data from everything I attached.
+          required: true

@@ -10,10 +10,10 @@ export const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".txt": "text/plain" };
 
 export function chromePath() {
-  for (const p of [process.env.CHROME, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]) {
+  for (const p of [process.env.CHROME_PATH, process.env.CHROME, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]) {
     if (p && fs.existsSync(p)) return p;
   }
-  throw new Error("Chrome/Chromium not found. Set CHROME=/path/to/chrome");
+  throw new Error("Chrome/Chromium not found. Set CHROME_PATH=/path/to/chrome");
 }
 
 export function serve(dir = APP_DIR, extraHeaders = {}) {

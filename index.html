@@ -34,12 +34,16 @@
   </section>
 </div>
 <div id="toast" class="toast"></div>
+<div id="impRoot" class="modal" hidden></div>
 <input type="file" id="fileImport" accept=".json,application/json" hidden>
+<input type="file" id="cvInput" accept=".pdf,.docx,.odt,.rtf,.txt,.md,.markdown,.html,.htm,.zip,application/pdf,text/plain,application/zip" hidden>
 <input type="file" id="liInput" accept=".zip,.csv,application/zip,text/csv" multiple hidden>
 <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
 <script src="analyzer.js"></script>
 <script src="zip.js"></script>
 <script src="linkedin.js"></script>
+<script src="cvtext.js"></script>
+<script src="cvparse.js"></script>
 <script src="kit.js"></script>
 <script src="card.js"></script>
 <script src="pdfvendor.js"></script>

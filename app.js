@@ -1447,7 +1447,7 @@
   }
   function contentTab(cv) {
     var d = cv.data,
-      h = "";
+      h = cvImportButtons();
     h +=
       "<fieldset><legend>" +
       t("personal") +
@@ -2163,6 +2163,596 @@
     toast(t("liOk").replace("{n}", n));
   }
 
+  /* ---------- CV file import (PDF / Word / TXT / ZIP) with preview ---------- */
+  Object.assign(T.ar, {
+    ciTitle: "استيراد سيرة من ملف",
+    ciHelp:
+      "ارفع سيرتك كـ PDF أو Word (DOCX) أو TXT أو ZIP، أو الصق النص. بنقرا الملف على جهازك بس، بدون إنترنت ومفيش أي حاجة بتترفع. هتشوف معاينة بكل اللي اتقرا وتعدّله قبل ما يتطبق.",
+    ciPick: "اختار ملف السيرة",
+    ciPaste: "ألصق النص",
+    ciPreviewTitle: "معاينة الاستيراد",
+    ciReading: "بقرأ الملف...",
+    ciFile: "الملف",
+    ciPickFile: "ملف داخل الـ ZIP",
+    ciFound: "اللي اتقرا",
+    ciWarnTitle: "راجع قبل التطبيق",
+    ciW_noName: "ما لقيتش الاسم بوضوح، اكتبه بنفسك.",
+    ciW_noHeadings: "ما لقيتش عناوين أقسام واضحة (خبرات، تعليم، مهارات...). حطيت النص في الملخص، وزعه بنفسك لو حبيت.",
+    ciW_fewFields: "اتقرا قليل من البيانات. لو الملف صورة أو تنسيقه غريب جرب ملف تاني أو الصق النص.",
+    ciW_pdf_fonts: "جزء من حروف الـ PDF مش قابل للقراءة (خط من غير جدول حروف). ممكن تلاقي نص ناقص، راجع كويس.",
+    ciPersonal: "البيانات الشخصية",
+    ciSummary: "الملخص",
+    ciExp: "الخبرات",
+    ciEdu: "التعليم",
+    ciSkills: "المهارات (واحدة في كل سطر)",
+    ciLangs: "اللغات",
+    ciCerts: "الشهادات والدورات",
+    ciProjs: "المشاريع",
+    ciRemove: "حذف",
+    ciUnplaced: "نص ما اتحطش في خانة",
+    ciUnplacedHelp: "ده نص اتقرا من الملف لكن مالوش خانة في السيرة (زي الهوايات أو المراجع). لو عاوز حاجة منه حطها في الملخص.",
+    ciToSummary: "أضفه للملخص",
+    ciRaw: "النص الخام اللي اتقرا من الملف",
+    ciNone: "مفيش حاجة",
+    ciNew: "سيرة جديدة (سيرتي الحالية متتغيرش)",
+    ciReplace: "استبدال محتوى سيرتي الحالية (التصميم بيفضل)",
+    ciConfirmReplace: "هيتم استبدال بيانات السيرة الحالية بالبيانات دي. متأكد؟",
+    ciLangSel: "لغة السيرة",
+    ciApply: "طبّق في السيرة",
+    ciCancel: "إلغاء",
+    ciApplied: "تم تطبيق السيرة المستوردة ✓",
+    ciName: "سيرة مستوردة",
+    ciPasteTitle: "الصق نص السيرة",
+    ciPasteHelp: "الصق هنا نص السيرة كاملة (مثلا اللي كتبه لك الذكاء الاصطناعي) وهنفصله على الخانات.",
+    ciExtract: "استخراج",
+    ciTabForm: "المقروء",
+    ciTabView: "المعاينة",
+    ciErr_too_big: "الملف كبير أو شكله غريب ومش هنفتحه (الحد 25MB).",
+    ciErr_encrypted: "الملف محمي بباسورد ومش هنقدر نقراه. شيل الحماية وجرب تاني.",
+    ciErr_no_text: "الملف مالوش نص قابل للقراءة، غالبا صورة أو ممسوح ضوئيا. قراءة الصور (OCR) مش مدعومة دلوقتي، انسخ النص والصقه عن طريق زر (ألصق النص).",
+    ciErr_pdf_fonts: "الـ PDF ده نصه متشفر بخطوط مخصوصة ومقدرناش نقراه. صدّره من Word كـ PDF تاني أو الصق النص.",
+    ciErr_bad_pdf: "الملف ده مش PDF سليم.",
+    ciErr_old_doc: "ده ملف Word قديم (.doc). افتحه واحفظه كـ DOCX أو PDF وارفعه تاني.",
+    ciErr_image: "ده ملف صورة. قراءة الصور (OCR) مش مدعومة دلوقتي، ارفع PDF أو Word أو الصق النص.",
+    ciErr_unsupported: "نوع الملف ده مش مدعوم. المدعوم: PDF وDOCX وODT وRTF وTXT وMD وHTML وZIP.",
+    ciErr_zip_empty: "ما لقيتش ملف سيرة جوه الـ ZIP (PDF أو DOCX أو TXT).",
+    ciErr_bad_zip: "الـ ZIP ده تالف أو مش سليم.",
+    ciErr_nested: "الـ ZIP جواه ZIP كتير. فكه بنفسك وارفع ملف السيرة.",
+    ciErr_empty: "الملف فاضي.",
+    ciErr_other: "تعذّرت قراءة الملف.",
+    ciSkipped: "ملفات اتخطت: {n}",
+    ciKind_pdf: "PDF",
+    ciKind_docx: "Word",
+    ciKind_odt: "ODT",
+    ciKind_rtf: "RTF",
+    ciKind_html: "HTML",
+    ciKind_md: "Markdown",
+    ciKind_txt: "نص",
+    ciKind_zip: "ZIP",
+    f_fullName: "الاسم",
+    f_jobTitle: "المسمى الوظيفي",
+    f_email: "البريد",
+    f_phone: "الهاتف",
+    f_location: "الموقع",
+    f_website: "الموقع الإلكتروني",
+    f_linkedin: "LinkedIn",
+    f_title: "المسمى",
+    f_company: "الشركة",
+    f_place: "المكان",
+    f_start: "من",
+    f_end: "إلى",
+    f_current: "لسه شغال / حتى الآن",
+    f_degree: "المؤهل",
+    f_school: "الجهة",
+    f_desc: "الوصف",
+    f_name: "الاسم",
+    f_level: "المستوى",
+    f_issuer: "الجهة المانحة",
+    f_year: "السنة",
+    f_link: "الرابط",
+  });
+  Object.assign(T.en, {
+    ciTitle: "Import a CV from a file",
+    ciHelp:
+      "Upload your CV as PDF, Word (DOCX), TXT or ZIP, or paste the text. The file is read on your device only, with no internet and no upload. You get a preview of everything that was read and can edit it before it is applied.",
+    ciPick: "Choose a CV file",
+    ciPaste: "Paste text",
+    ciPreviewTitle: "Import preview",
+    ciReading: "Reading the file...",
+    ciFile: "File",
+    ciPickFile: "File inside the ZIP",
+    ciFound: "What was read",
+    ciWarnTitle: "Check before applying",
+    ciW_noName: "The name was not found clearly. Type it yourself.",
+    ciW_noHeadings: "No clear section headings (experience, education, skills...). The text was put in the summary, split it yourself if you like.",
+    ciW_fewFields: "Very little data was read. If the file is an image or has an unusual layout, try another file or paste the text.",
+    ciW_pdf_fonts: "Some PDF characters cannot be read (a font without a character table). Text may be missing, check carefully.",
+    ciPersonal: "Personal details",
+    ciSummary: "Summary",
+    ciExp: "Experience",
+    ciEdu: "Education",
+    ciSkills: "Skills (one per line)",
+    ciLangs: "Languages",
+    ciCerts: "Certificates and courses",
+    ciProjs: "Projects",
+    ciRemove: "Remove",
+    ciUnplaced: "Text that did not fit a field",
+    ciUnplacedHelp: "This text was read from the file but has no place in the CV (hobbies, references...). Add anything you want to the summary.",
+    ciToSummary: "Add to summary",
+    ciRaw: "Raw text read from the file",
+    ciNone: "Nothing",
+    ciNew: "New CV (your current CV is not changed)",
+    ciReplace: "Replace the content of my current CV (design is kept)",
+    ciConfirmReplace: "This replaces the data of the current CV with this data. Continue?",
+    ciLangSel: "CV language",
+    ciApply: "Apply to CV",
+    ciCancel: "Cancel",
+    ciApplied: "Imported CV applied ✓",
+    ciName: "Imported CV",
+    ciPasteTitle: "Paste your CV text",
+    ciPasteHelp: "Paste the whole CV text here (for example what an AI wrote for you) and it is split into fields.",
+    ciExtract: "Extract",
+    ciTabForm: "Extracted",
+    ciTabView: "Preview",
+    ciErr_too_big: "The file is too big or looks odd, so it was not opened (limit 25MB).",
+    ciErr_encrypted: "The file is password protected and cannot be read. Remove the protection and try again.",
+    ciErr_no_text: "The file has no readable text, probably an image or a scan. Reading images (OCR) is not supported yet: copy the text and use the Paste text button.",
+    ciErr_pdf_fonts: "This PDF stores its text with special fonts and could not be read. Export it again from Word as PDF, or paste the text.",
+    ciErr_bad_pdf: "This is not a valid PDF.",
+    ciErr_old_doc: "This is an old Word file (.doc). Open it and save it as DOCX or PDF, then upload again.",
+    ciErr_image: "This is an image. Reading images (OCR) is not supported yet. Upload a PDF or Word file, or paste the text.",
+    ciErr_unsupported: "This file type is not supported. Supported: PDF, DOCX, ODT, RTF, TXT, MD, HTML and ZIP.",
+    ciErr_zip_empty: "No CV file (PDF, DOCX or TXT) was found inside the ZIP.",
+    ciErr_bad_zip: "This ZIP is damaged or invalid.",
+    ciErr_nested: "The ZIP contains too many nested ZIPs. Unpack it yourself and upload the CV file.",
+    ciErr_empty: "The file is empty.",
+    ciErr_other: "The file could not be read.",
+    ciSkipped: "Skipped files: {n}",
+    ciKind_pdf: "PDF",
+    ciKind_docx: "Word",
+    ciKind_odt: "ODT",
+    ciKind_rtf: "RTF",
+    ciKind_html: "HTML",
+    ciKind_md: "Markdown",
+    ciKind_txt: "Text",
+    ciKind_zip: "ZIP",
+    f_fullName: "Full name",
+    f_jobTitle: "Job title",
+    f_email: "Email",
+    f_phone: "Phone",
+    f_location: "Location",
+    f_website: "Website",
+    f_linkedin: "LinkedIn",
+    f_title: "Title",
+    f_company: "Company",
+    f_place: "Place",
+    f_start: "From",
+    f_end: "To",
+    f_current: "Current / Present",
+    f_degree: "Degree",
+    f_school: "School",
+    f_desc: "Description",
+    f_name: "Name",
+    f_level: "Level",
+    f_issuer: "Issuer",
+    f_year: "Year",
+    f_link: "Link",
+  });
+
+  var imp = null; /* import preview state; null when closed */
+  var impTimer = null;
+  function impRoot() {
+    return document.getElementById("impRoot");
+  }
+  function cvImportButtons() {
+    return (
+      "<fieldset><legend>" +
+      t("ciTitle") +
+      '</legend><div class="note">' +
+      t("ciHelp") +
+      '</div><div class="btnrow"><button type="button" class="btn primary" data-act="cvimport">' +
+      t("ciPick") +
+      '</button><button type="button" class="btn" data-act="cvpaste">' +
+      t("ciPaste") +
+      "</button></div></fieldset>"
+    );
+  }
+  function impErrText(code) {
+    var k = "ciErr_" + String(code || "other").replace(/-/g, "_");
+    return T[state.ui][k] || t("ciErr_other");
+  }
+  function impOpen() {
+    var r = impRoot();
+    r.hidden = false;
+    document.body.classList.add("modal-open");
+  }
+  function impClose() {
+    imp = null;
+    var r = impRoot();
+    r.hidden = true;
+    r.innerHTML = "";
+    document.body.classList.remove("modal-open");
+    clearTimeout(impTimer);
+  }
+  function impShell(inner) {
+    return (
+      '<div class="mback" data-ci="close"></div><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="ciH">' +
+      '<div class="mhead"><b id="ciH">' +
+      esc(imp.step === "paste" ? t("ciPasteTitle") : imp.step === "busy" ? t("ciTitle") : t("ciPreviewTitle")) +
+      '</b><button type="button" class="btn ghost" data-ci="close" aria-label="' +
+      esc(t("ciCancel")) +
+      '">✕</button></div>' +
+      inner +
+      "</div>"
+    );
+  }
+  async function importCvFile(file) {
+    if (!file) return;
+    imp = { step: "busy" };
+    impOpen();
+    impRoot().innerHTML = impShell('<div class="mbody1"><div class="note">' + esc(t("ciReading")) + "</div></div>");
+    var res;
+    try {
+      if (file.size > CVTEXT.LIM.file) throw { code: "too-big" };
+      var buf = await readAsBuffer(file);
+      res = await CVTEXT.extract(String(file.name || "cv"), buf);
+    } catch (e) {
+      impClose();
+      toastLong(impErrText(e && e.code));
+      return;
+    }
+    impStart(res, String(file.name || ""));
+  }
+  function impStart(res, fname) {
+    var fileIdx = 0;
+    imp = { step: "preview", res: res, fname: fname, fileIdx: fileIdx, mode: "new", pane: "form" };
+    impParse(0);
+    impRender();
+  }
+  function impParse(i) {
+    var f = imp.res.files[i] || imp.res.files[0],
+      p = CVPARSE.parse(f.text);
+    imp.fileIdx = i;
+    imp.text = f.text;
+    imp.parsed = p;
+    imp.data = JSON.parse(JSON.stringify(p.data));
+    imp.lang = p.lang;
+    imp.warnings = (p.warnings || []).concat((imp.res.warnings || []).map(function (w) {
+      return w;
+    }));
+    imp.unplaced = p.unplaced.slice();
+  }
+  function toastLong(m) {
+    var b = document.getElementById("banner");
+    if (b && typeof showBanner === "function") {
+      showBanner("importerr", m, []);
+    } else toast(m);
+  }
+  function impCounts() {
+    var d = imp.data,
+      parts = [],
+      lab = state.ui === "ar" ? { experience: "خبرة", education: "تعليم", languages: "لغة", certs: "شهادة", projects: "مشروع", skills: "مهارة" } : { experience: "experience", education: "education", languages: "languages", certs: "certificates", projects: "projects", skills: "skills" };
+    ["experience", "education", "languages", "certs", "projects"].forEach(function (k) {
+      if (d[k].length) parts.push(d[k].length + " " + lab[k]);
+    });
+    var sk = d.skills ? d.skills.split("\n").filter(Boolean).length : 0;
+    if (sk) parts.push(sk + " " + lab.skills);
+    return parts.join(" · ") || t("ciNone");
+  }
+  function cf(path, label, val, opt) {
+    opt = opt || {};
+    var inner = opt.area
+      ? '<textarea data-cp="' + esc(path) + '" rows="' + (opt.rows || 3) + '" dir="auto">' + esc(val) + "</textarea>"
+      : '<input type="text" data-cp="' + esc(path) + '" value="' + esc(val) + '" dir="auto"' + (opt.dis ? " disabled" : "") + ">";
+    return '<label class="f">' + esc(label) + inner + "</label>";
+  }
+  function ciCard(kind, i, fields, title) {
+    return (
+      '<div class="card"><div class="cardhead"><b>' +
+      esc(title || "#" + (i + 1)) +
+      '</b><button type="button" class="btn sm danger" data-ci="del" data-l="' +
+      kind +
+      '" data-i="' +
+      i +
+      '">' +
+      esc(t("ciRemove")) +
+      "</button></div>" +
+      fields +
+      "</div>"
+    );
+  }
+  function impFormHtml() {
+    var d = imp.data,
+      h = "";
+    var f = imp.res.files;
+    h += '<div class="ciinfo"><b>' + esc(t("ciFile")) + ":</b> <bdi>" + esc(imp.res.file || imp.fname) + "</bdi> (" + esc(t("ciKind_" + imp.res.files[imp.fileIdx].kind) === "ciKind_" + imp.res.files[imp.fileIdx].kind ? imp.res.files[imp.fileIdx].kind : t("ciKind_" + imp.res.files[imp.fileIdx].kind)) + ")<br><b>" + esc(t("ciFound")) + ":</b> <span id=\"ciCounts\">" + esc(impCounts()) + "</span></div>";
+    if (f.length > 1) {
+      h += '<label class="f">' + esc(t("ciPickFile")) + '<select data-cifile="1">';
+      f.forEach(function (x, i) {
+        h += '<option value="' + i + '"' + (i === imp.fileIdx ? " selected" : "") + ">" + esc(x.name) + "</option>";
+      });
+      h += "</select></label>";
+    }
+    if ((imp.res.skipped || []).length) h += '<div class="note">' + esc(t("ciSkipped").replace("{n}", imp.res.skipped.length)) + "</div>";
+    var wn = [];
+    imp.warnings.forEach(function (w) {
+      var k = "ciW_" + String(w).replace(/-/g, "_");
+      if (T[state.ui][k]) wn.push(T[state.ui][k]);
+    });
+    if (wn.length) h += '<div class="ciwarn"><b>' + esc(t("ciWarnTitle")) + "</b><ul>" + wn.map(function (x) {
+      return "<li>" + esc(x) + "</li>";
+    }).join("") + "</ul></div>";
+    h += '<fieldset><legend>' + esc(t("ciPersonal")) + '</legend><div class="grid2">';
+    ["fullName", "jobTitle", "email", "phone", "location", "website", "linkedin"].forEach(function (k) {
+      h += cf(k, t("f_" + k), d[k]);
+    });
+    h += "</div></fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciSummary")) + "</legend>" + cf("summary", t("ciSummary"), d.summary, { area: 1, rows: 4 }) + "</fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciExp")) + " (" + d.experience.length + ")</legend>";
+    d.experience.forEach(function (x, i) {
+      var b = "experience." + i + ".";
+      h += ciCard("experience", i, '<div class="grid2">' + cf(b + "title", t("f_title"), x.title) + cf(b + "company", t("f_company"), x.company) + cf(b + "place", t("f_place"), x.place) + "<div></div>" + cf(b + "start", t("f_start"), x.start) + cf(b + "end", t("f_end"), x.end, { dis: x.current }) + '</div><label class="f chk"><input type="checkbox" data-cp="' + b + 'current"' + (x.current ? " checked" : "") + "> " + esc(t("f_current")) + "</label>" + cf(b + "desc", t("f_desc"), x.desc, { area: 1, rows: 4 }), x.title || x.company);
+    });
+    h += "</fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciEdu")) + " (" + d.education.length + ")</legend>";
+    d.education.forEach(function (x, i) {
+      var b = "education." + i + ".";
+      h += ciCard("education", i, '<div class="grid2">' + cf(b + "degree", t("f_degree"), x.degree) + cf(b + "school", t("f_school"), x.school) + cf(b + "place", t("f_place"), x.place) + "<div></div>" + cf(b + "start", t("f_start"), x.start) + cf(b + "end", t("f_end"), x.end, { dis: x.current }) + '</div><label class="f chk"><input type="checkbox" data-cp="' + b + 'current"' + (x.current ? " checked" : "") + "> " + esc(t("f_current")) + "</label>" + cf(b + "desc", t("f_desc"), x.desc, { area: 1, rows: 2 }), x.degree || x.school);
+    });
+    h += "</fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciSkills")) + "</legend>" + cf("skills", t("ciSkills"), d.skills, { area: 1, rows: 5 }) + "</fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciLangs")) + " (" + d.languages.length + ")</legend>";
+    d.languages.forEach(function (x, i) {
+      var b = "languages." + i + ".";
+      h += ciCard("languages", i, '<div class="grid2">' + cf(b + "name", t("f_name"), x.name) + cf(b + "level", t("f_level"), x.level) + "</div>", x.name);
+    });
+    h += "</fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciCerts")) + " (" + d.certs.length + ")</legend>";
+    d.certs.forEach(function (x, i) {
+      var b = "certs." + i + ".";
+      h += ciCard("certs", i, '<div class="grid2">' + cf(b + "name", t("f_name"), x.name) + cf(b + "issuer", t("f_issuer"), x.issuer) + cf(b + "year", t("f_year"), x.year) + "</div>", x.name);
+    });
+    h += "</fieldset>";
+    h += "<fieldset><legend>" + esc(t("ciProjs")) + " (" + d.projects.length + ")</legend>";
+    d.projects.forEach(function (x, i) {
+      var b = "projects." + i + ".";
+      h += ciCard("projects", i, '<div class="grid2">' + cf(b + "name", t("f_name"), x.name) + cf(b + "link", t("f_link"), x.link) + "</div>" + cf(b + "desc", t("f_desc"), x.desc, { area: 1, rows: 3 }), x.name);
+    });
+    h += "</fieldset>";
+    if (imp.unplaced.length) {
+      h += "<fieldset><legend>" + esc(t("ciUnplaced")) + "</legend><div class=\"note\">" + esc(t("ciUnplacedHelp")) + "</div>";
+      imp.unplaced.forEach(function (u, i) {
+        h += '<div class="card"><div class="cardhead"><b>' + esc(u.heading || "") + '</b><button type="button" class="btn sm" data-ci="tosum" data-i="' + i + '">' + esc(t("ciToSummary")) + "</button></div><div class=\"unp\" dir=\"auto\">" + esc(u.text) + "</div></div>";
+      });
+      h += "</fieldset>";
+    }
+    h += "<details><summary>" + esc(t("ciRaw")) + '</summary><textarea readonly rows="10" dir="auto" class="rawtxt">' + esc(imp.text) + "</textarea></details>";
+    return h;
+  }
+  function impRender() {
+    var r = impRoot();
+    var focusPath = null,
+      scroll = 0;
+    var oldForm = document.getElementById("ciForm");
+    if (oldForm) {
+      scroll = oldForm.scrollTop;
+      var ae = document.activeElement;
+      if (ae && oldForm.contains(ae) && ae.getAttribute) focusPath = ae.getAttribute("data-cp");
+    }
+    var foot =
+      '<div class="mfoot"><div class="mopts"><label class="chk"><input type="radio" name="cimode" value="new" data-ci="mode"' +
+      (imp.mode === "new" ? " checked" : "") +
+      "> " +
+      esc(t("ciNew")) +
+      '</label><label class="chk"><input type="radio" name="cimode" value="replace" data-ci="mode"' +
+      (imp.mode === "replace" ? " checked" : "") +
+      "> " +
+      esc(t("ciReplace")) +
+      '</label><label class="chk">' +
+      esc(t("ciLangSel")) +
+      ' <select data-ci="lang"><option value="ar"' +
+      (imp.lang === "ar" ? " selected" : "") +
+      '>العربية</option><option value="en"' +
+      (imp.lang === "en" ? " selected" : "") +
+      '>English</option></select></label></div><div class="btnrow"><button type="button" class="btn primary" data-ci="apply">' +
+      esc(t("ciApply")) +
+      '</button><button type="button" class="btn" data-ci="close">' +
+      esc(t("ciCancel")) +
+      "</button></div></div>";
+    r.innerHTML = impShell(
+      '<div class="mtabs"><button type="button" data-ci="pane" data-v="form" class="' + (imp.pane === "form" ? "on" : "") + '">' + esc(t("ciTabForm")) + '</button><button type="button" data-ci="pane" data-v="view" class="' + (imp.pane === "view" ? "on" : "") + '">' + esc(t("ciTabView")) + "</button></div>" +
+        '<div class="mbody" data-pane="' + imp.pane + '"><div class="mleft" id="ciForm">' + impFormHtml() + '</div><div class="mright" id="ciView"><div id="ciScaler"><div id="ciPaper"></div></div></div></div>' +
+        foot
+    );
+    var nf = document.getElementById("ciForm");
+    if (nf) nf.scrollTop = scroll;
+    if (focusPath && nf) {
+      var el = nf.querySelector('[data-cp="' + focusPath + '"]');
+      if (el) el.focus({ preventScroll: true });
+    }
+    impPreview();
+  }
+  function impCv() {
+    var c = newCv(imp.lang, false, t("ciName"));
+    c.data = JSON.parse(JSON.stringify(imp.data));
+    var used = {};
+    state.cvs.forEach(function (x) {
+      used[x.id] = 1;
+    });
+    c = sanitizeCv(c, used);
+    return c;
+  }
+  function impPreview() {
+    var wrap = document.getElementById("ciView"),
+      sc = document.getElementById("ciScaler"),
+      paper = document.getElementById("ciPaper");
+    if (!wrap || !paper) return;
+    var cv = impCv();
+    if (imp.mode === "replace") {
+      var base = cur();
+      cv.tpl = base.tpl;
+      cv.color = base.color;
+      cv.font = imp.lang === (base.dir === "rtl" ? "ar" : "en") ? base.font : cv.font;
+      cv.fs = base.fs;
+      cv.lh = base.lh;
+      cv.margin = base.margin;
+      cv.paper = base.paper;
+      cv.sections = base.sections;
+      cv.photo = base.photo;
+    }
+    var p = PAPER[cv.paper] || PAPER.A4;
+    paper.style.width = p[0] + "mm";
+    paper.style.minHeight = p[1] + "mm";
+    paper.style.setProperty("--pm", cv.margin + "mm");
+    paper.innerHTML = '<table class="pw"><thead><tr><td class="sp"></td></tr></thead><tbody><tr><td>' + renderCV(cv) + '</td></tr></tbody><tfoot><tr><td class="sp"></td></tr></tfoot></table>';
+    var w = mmToPx(p[0]),
+      avail = wrap.clientWidth - 24;
+    if (avail > 0) {
+      var s = Math.min(1, avail / w);
+      sc.style.width = w + "px";
+      sc.style.transform = "scale(" + s + ")";
+      sc.style.height = paper.offsetHeight * s + "px";
+    }
+    var cnt = document.getElementById("ciCounts");
+    if (cnt) cnt.textContent = impCounts();
+  }
+  function impApply() {
+    if (!imp || imp.step !== "preview") return;
+    var c = impCv(),
+      prevCvs = state.cvs.slice(),
+      prevCur = state.cur,
+      prevData = null;
+    if (imp.mode === "replace") {
+      if (!confirm(t("ciConfirmReplace"))) return;
+      var base = cur();
+      prevData = { data: base.data, dir: base.dir, font: base.font };
+      base.data = c.data;
+      if (base.dir !== c.dir) {
+        base.dir = c.dir;
+        base.font = c.font;
+      }
+      if (!base.name || base.name === t("ciName")) base.name = c.data.fullName || base.name;
+      if (!save(true)) {
+        base.data = prevData.data;
+        base.dir = prevData.dir;
+        base.font = prevData.font;
+        toast(t("impSaveFail"));
+        return;
+      }
+    } else {
+      c.name = c.data.fullName ? c.data.fullName : t("ciName");
+      state.cvs = state.cvs.concat([c]);
+      state.cur = c.id;
+      if (!save(true)) {
+        state.cvs = prevCvs;
+        state.cur = prevCur;
+        toast(t("impSaveFail"));
+        return;
+      }
+    }
+    impClose();
+    tab = "content";
+    renderAll();
+    toast(t("ciApplied"));
+  }
+  function openPaste() {
+    imp = { step: "paste" };
+    impOpen();
+    impRoot().innerHTML = impShell(
+      '<div class="mbody1"><div class="note">' + esc(t("ciPasteHelp")) + '</div><textarea id="ciPasteBox" rows="16" dir="auto" maxlength="60000"></textarea><div class="btnrow"><button type="button" class="btn primary" data-ci="extract">' + esc(t("ciExtract")) + '</button><button type="button" class="btn" data-ci="close">' + esc(t("ciCancel")) + "</button></div></div>"
+    );
+    var b = document.getElementById("ciPasteBox");
+    if (b) b.focus();
+  }
+  function impPasteGo() {
+    var b = document.getElementById("ciPasteBox"),
+      txt = CVTEXT.clip(b ? b.value : "");
+    if (txt.replace(/\s/g, "").length < 15) {
+      toast(impErrText("no-text"));
+      return;
+    }
+    impStart({ text: txt, kind: "txt", file: "", files: [{ name: "", kind: "txt", chars: txt.length, text: txt }], warnings: [], skipped: [] }, "");
+  }
+  document.getElementById("impRoot").addEventListener("click", function (e) {
+    var el = e.target.closest("[data-ci]");
+    if (!el || !imp) return;
+    var a = el.getAttribute("data-ci");
+    if (a === "close") impClose();
+    else if (a === "apply") impApply();
+    else if (a === "extract") impPasteGo();
+    else if (a === "pane") {
+      imp.pane = el.getAttribute("data-v") === "view" ? "view" : "form";
+      var mb = document.querySelector("#impRoot .mbody");
+      if (mb) mb.setAttribute("data-pane", imp.pane);
+      document.querySelectorAll("#impRoot .mtabs button").forEach(function (x) {
+        x.classList.toggle("on", x.getAttribute("data-v") === imp.pane);
+      });
+      impPreview();
+    } else if (a === "del" && imp.step === "preview") {
+      var l = el.getAttribute("data-l"),
+        i = +el.getAttribute("data-i");
+      if (/^(experience|education|languages|certs|projects)$/.test(l) && imp.data[l][i]) {
+        imp.data[l].splice(i, 1);
+        impRender();
+      }
+    } else if (a === "tosum" && imp.step === "preview") {
+      var u = imp.unplaced[+el.getAttribute("data-i")];
+      if (u) {
+        imp.data.summary = (imp.data.summary ? imp.data.summary + "\n" : "") + (u.heading ? u.heading + ": " : "") + u.text.replace(/\n/g, " ");
+        imp.unplaced.splice(+el.getAttribute("data-i"), 1);
+        impRender();
+      }
+    }
+  });
+  document.getElementById("impRoot").addEventListener("input", function (e) {
+    var el = e.target;
+    if (!imp || imp.step !== "preview") return;
+    if (el.hasAttribute("data-cp")) {
+      var path = el.getAttribute("data-cp"),
+        p = path.split("."),
+        o = imp.data;
+      if (!/^(fullName|jobTitle|email|phone|location|website|linkedin|summary|skills|(experience|education|languages|certs|projects)\.\d+\.[a-z]+)$/.test(path)) return;
+      for (var i = 0; i < p.length - 1; i++) {
+        o = o[p[i]];
+        if (!o) return;
+      }
+      if (el.type === "checkbox") {
+        o[p[p.length - 1]] = !!el.checked;
+        impRender();
+        return;
+      }
+      o[p[p.length - 1]] = el.value;
+      clearTimeout(impTimer);
+      impTimer = setTimeout(impPreview, 120);
+    } else if (el.getAttribute("data-ci") === "mode") {
+      imp.mode = el.value === "replace" ? "replace" : "new";
+      impPreview();
+    } else if (el.getAttribute("data-ci") === "lang") {
+      imp.lang = el.value === "en" ? "en" : "ar";
+      impPreview();
+    } else if (el.hasAttribute("data-cifile")) {
+      impParse(+el.value || 0);
+      impRender();
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && imp) impClose();
+  });
+  document.getElementById("cvInput").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    importCvFile(f);
+  });
+  /* drag a CV file onto the page */
+  document.addEventListener("dragover", function (e) {
+    if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") > -1) e.preventDefault();
+  });
+  document.addEventListener("drop", function (e) {
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if (!imp) importCvFile(e.dataTransfer.files[0]);
+  });
+
   /* ---------- score card PNG ---------- */
   var cardShowName = false;
   async function makeScoreCard() {
@@ -2471,6 +3061,14 @@
       i = +el.getAttribute("data-i");
     if (a === "liimport") {
       document.getElementById("liInput").click();
+      return;
+    }
+    if (a === "cvimport") {
+      document.getElementById("cvInput").click();
+      return;
+    }
+    if (a === "cvpaste") {
+      openPaste();
       return;
     }
     if (a === "kitgen") {

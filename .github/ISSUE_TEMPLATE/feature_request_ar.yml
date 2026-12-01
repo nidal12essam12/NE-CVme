@@ -1,0 +1,52 @@
+name: اقتراح ميزة (عربي)
+description: اقترح فكرة لسيرتي | CVMe
+title: "[اقتراح] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        سيرتي | CVMe بتفضل أوفلاين وثابتة ومن غير حساب: مفيش سيرفر ولا طلبات شبكة ولا build. الأفكار اللي محتاجة حاجة من دول صعب تنفع، فاشرح إزاي فكرتك تشتغل من غيرهم.
+  - type: textarea
+    id: problem
+    attributes:
+      label: إيه المشكلة اللي عايز تحلها؟
+      description: اشرح الموقف، مش الحل بس.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: فكرتك
+      description: الأداة المفروض تعمل إيه؟
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل فكرت فيها
+  - type: dropdown
+    id: area
+    attributes:
+      label: المجال
+      options:
+        - القوالب والتصميم
+        - تصدير PDF
+        - تحليل ATS
+        - مطابقة وظيفة
+        - لينكدإن
+        - اللغات ودعم اليمين لليسار
+        - الحفظ والنسخ الاحتياطي
+        - التوثيق
+        - حاجة تانية
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: قائمة التأكد
+      options:
+        - label: بحثت في الـ Issues الموجودة الأول.
+          required: true
+        - label: الفكرة بتشتغل من غير سيرفر ولا حساب ولا طلبات شبكة.
+          required: true
+        - label: عايز أساعد في تنفيذها.
+          required: false

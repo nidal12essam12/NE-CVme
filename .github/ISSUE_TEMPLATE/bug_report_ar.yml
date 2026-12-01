@@ -1,0 +1,89 @@
+name: الإبلاغ عن مشكلة (عربي)
+description: حاجة في سيرتي | CVMe مش شغالة زي ما المفروض
+title: "[مشكلة] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكرًا على البلاغ. **متحطش بيانات شخصية حقيقية** (سيرتك، رقم تليفون، إيميل). استخدم بيانات وهمية أو غطّي البيانات في الصور.
+        لو المشكلة أمنية، متكتبش تفاصيل الثغرة هنا. شوف CONTRIBUTING.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: إيه اللي حصل؟
+      description: اشرح المشكلة في كام جملة.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: خطوات تكرار المشكلة
+      placeholder: |
+        1. افتح الأداة
+        2. اختار قالب ...
+        3. اضغط "تحميل PDF"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: كنت متوقع يحصل إيه؟
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: المشكلة فين؟
+      options:
+        - التعديل أو المعاينة المباشرة
+        - تحميل PDF
+        - تحليل ATS
+        - مطابقة وظيفة
+        - استيراد أو أدوات لينكدإن
+        - كارت النتيجة (صورة)
+        - الحفظ أو النسخة الاحتياطية أو الاستيراد
+        - الموبايل
+        - حاجة تانية
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: لغة الواجهة ولغة السيرة
+      options:
+        - واجهة عربي، سيرة عربي
+        - واجهة عربي، سيرة إنجليزي
+        - واجهة إنجليزي، سيرة عربي
+        - واجهة إنجليزي، سيرة إنجليزي
+  - type: input
+    id: browser
+    attributes:
+      label: المتصفح والإصدار
+      placeholder: Chrome 131 أو Edge 131 أو Firefox 133 ...
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: نظام التشغيل والجهاز
+      placeholder: Windows 11 أو macOS 14 أو Android 14 أو iPhone ...
+  - type: input
+    id: how
+    attributes:
+      label: بتشغّلها إزاي؟
+      placeholder: الرابط المباشر، ملف index.html على الجهاز، استضافة خاصة
+  - type: textarea
+    id: shots
+    attributes:
+      label: صور أو أخطاء من الـ Console أو ملف PDF للمثال
+      description: اسحب الملفات هنا. شيل البيانات الشخصية الأول.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: قائمة التأكد
+      options:
+        - label: بحثت في الـ Issues الموجودة الأول.
+          required: true
+        - label: شيلت البيانات الشخصية من كل حاجة مرفقة.
+          required: true

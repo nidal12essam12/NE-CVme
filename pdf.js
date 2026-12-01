@@ -454,6 +454,46 @@
         }
       }
     }
+    function blockContext(node, el) {
+      function isolated(e) {
+        var c = getComputedStyle(e);
+        return (
+          e.tagName === "BDI" ||
+          e.hasAttribute("dir") ||
+          c.display.indexOf("inline") !== 0 ||
+          /isolate|embed|override|plaintext/.test(c.unicodeBidi)
+        );
+      }
+      var top = el;
+      while (!isolated(top) && top.parentElement && top.parentElement.nodeType === 1) top = top.parentElement;
+      var ts = getComputedStyle(top),
+        txt = "",
+        start = 0;
+      (function collect(e) {
+        for (var n = e.firstChild; n; n = n.nextSibling) {
+          if (n === node) {
+            start = txt.length;
+            txt += shownText(n, e);
+          } else if (n.nodeType === 3) txt += shownText(n, e);
+          else if (n.nodeType === 1) {
+            if (n.tagName === "BR") txt += " ";
+            else if (isolated(n) || getComputedStyle(n).display === "none") txt += "\uFFFC";
+            else collect(n);
+          }
+        }
+      })(top);
+      return { text: txt, start: start, dir: ts.direction === "rtl" ? "rtl" : "ltr" };
+    }
+    function shownText(n, e) {
+      var t = getComputedStyle(e).textTransform,
+        v = n.nodeValue;
+      v = t === "uppercase" ? v.toUpperCase() : t === "lowercase" ? v.toLowerCase() : v;
+      return Array.from(v)
+        .map(function (c) {
+          return /\s/.test(c) ? " " : c;
+        })
+        .join("");
+    }
     function textNode(node, el, cs) {
       var text = node.nodeValue,
         lines = [],
@@ -483,13 +523,12 @@
         cur.items.push({ ci: ci, ch: shown[ci], rc: rc, sp: isSp });
       }
       if (!lines.length) return;
-      var dirv = cs.direction === "rtl" ? "rtl" : "ltr";
-      var allText = shown.join("").replace(/\s/g, function () {
-        return " ";
-      });
-      var lv = null;
+      /* Resolve bidi over the WHOLE inline block (like the browser does), not this text node alone:
+         neutrals such as " – " sit between runs in other text nodes (<b>name</b> – level). */
+      var ctx = blockContext(node, el);
+      var dirv = ctx.dir;
       var bidi = root.CVVENDOR.bidi;
-      lv = bidi.getEmbeddingLevels(allText, dirv).levels;
+      var lv = bidi.getEmbeddingLevels(ctx.text, dirv).levels.slice(ctx.start, ctx.start + chars.length);
       var style = {
         family: firstFamily(cs.fontFamily),
         bold: parseInt(cs.fontWeight, 10) >= 600 || cs.fontWeight === "bold",
